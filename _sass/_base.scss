@@ -1,3 +1,5 @@
+@use "sass:math";
+
 body {
 	color: #333;
 	line-height: 1.4;
@@ -51,13 +53,13 @@ td {
 
 @for $i from 1 through 10 {
 .tag-size-#{$i} {
-	font-size: percentage(0.4 + $i / 5) ;
+	font-size: math.percentage(0.4 + math.div($i, 5)) ;
 	vertical-align: middle;
 }
 }
 @for $i from 11 through 30 {
 .tag-size-#{$i} {
-	font-size: percentage(0.4 + 10 / 5) ;
+	font-size: math.percentage(0.4 + math.div(10, 5)) ;
 	vertical-align: middle;
 }
 }
