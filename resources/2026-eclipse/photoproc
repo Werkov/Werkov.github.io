@@ -1,0 +1,41 @@
+#!/bin/bash
+
+temp=$(getopt -o d:hs --long dst:,help -- "$@") || exit 2
+eval set -- "$temp"
+
+usage() {
+	echo "Usage $0 -d|--dst=<dstdir> [-s] photo ..."
+}
+
+dst=
+strip_exif=
+prefix="/resources/2026-eclipse"
+while true; do
+	case $1 in
+		-h|--help) usage ; exit 0 ;;
+		-d|--dst) dst=$2; shift 2 ;;
+		-s)  strip_exif=-strip; shift ;;
+		--) shift; break ;;
+		*) usage ; exit 2 ;;
+	esac
+done
+
+if [ -z "$dst" ] ; then
+	echo "Destination arg is required"
+	exit 2
+fi
+
+for f in "$@" ; do
+	b=$(basename $f)
+	ext=${b#*.}
+	name=${b%.*}
+	img="$name.$ext"
+	thumb="$name.thumb.$ext"
+
+	magick "$f" -auto-orient $strip_exif -resize 1024x1024 "$dst/$img" 2>/dev/null
+	magick "$f" -auto-orient -strip -resize 256x256 "$dst/$thumb" 2>/dev/null
+
+	echo "{:.thumbnail2 .photo}
+[![]($prefix/$thumb)]($prefix/$img)"
+	echo
+done
